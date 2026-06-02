@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}SALAAR - Splash Screen{% endblock %}
+
+{% block content %}
+<div class="splash-screen">
+    <h1 class="game-title animate-glow">SALAAR</h1>
+    <h2 class="game-subtitle">WAR FOR THE THRONE</h2>
+    <div class="pulse-container">
+        <a href="{{ url_for('login') }}" class="btn-cinematic-primary">ENTER BATTLEFIELD</a>
+    </div>
+</div>
+{% endblock %}

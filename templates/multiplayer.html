@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SALAAR - Multiplayer Warzone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .multiplayer-status-card {
+            background: linear-gradient(180deg, #120505 0%, #050202 100%);
+            border: 1px dashed var(--gold-accent);
+            border-radius: 8px;
+            padding: 60px 40px;
+            text-align: center;
+            margin-top: 40px;
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .radar-pulse-ring {
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--gold-accent);
+            border-radius: 50%;
+            margin: 0 auto 30px auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(243, 156, 18, 0.02);
+        }
+        .radar-pulse-ring::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--gold-accent);
+            border-radius: 50%;
+            animation: radar-beam 2.5s infinite linear;
+            opacity: 0.5;
+        }
+        @keyframes radar-beam {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        .coming-soon-badge {
+            background: var(--gold-accent);
+            color: #000000;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 6px 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(243, 156, 18, 0.4);
+        }
+        .wireframe-details {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #887777;
+            max-width: 550px;
+            margin: 20px auto 0 auto;
+            line-height: 1.6;
+            border-top: 1px solid #221111;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <aside class="sidebar-nav">
+        <div class="brand-container">
+            <h2 class="text-glow-red">SALAAR</h2>
+            <span class="sub-brand">WAR FOR THE THRONE</span>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">🎮 COMMAND CENTER</a>
+            <a href="{{ url_for('cards_inventory') }}" class="nav-item">🎴 CARD ARCHIVE</a>
+            <a href="{{ url_for('deck_forge') }}" class="nav-item">⚒️ DECK FORGE</a>
+            <a href="{{ url_for('battle_arena') }}" class="nav-item">🌋 BATTLE ARENA</a>
+            <a href="{{ url_for('multiplayer') }}" class="nav-item active">⚔️ MULTIPLAYER PvP</a>
+        </nav>
+        <div class="logout-box">
+            <a href="{{ url_for('logout') }}" class="logout-link">LOGOUT SECURELY</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content-area">
+        <header class="screen-header">
+            <div class="player-identity">
+                <h1>MULTIPLAYER WARZONE</h1>
+                <span>CROSS-SERVER MATCHMAKING MATRIX</span>
+            </div>
+            <div class="rival-identity">
+                <span style="color: #ff3333; font-weight: bold;">🛰️ LINK STATE: SEARCHING...</span>
+            </div>
+        </header>
+
+        <div class="multiplayer-status-card">
+            <div class="radar-pulse-ring">
+                <span style="font-size: 32px;">🛰️</span>
+            </div>
+            
+            <div class="coming-soon-badge">COMING SOON</div>
+            
+            <h2 style="color: #ffffff; font-size: 22px; margin-bottom: 10px;">REAL-TIME MULTIPLAYER MATCHMAKING</h2>
+            <p style="color: var(--text-muted); font-size: 14px;">The tactical relay link network is currently establishing handshake loops.</p>
+            
+            <div class="wireframe-details">
+                [NET_STATUS]: COMPILING_WEBSOCKETS_PROTOCOLS... <br>
+                [UPDATES]: Soon, you will be able to share your live deployment link with friends, host custom challenge rooms, and draft your active decks head-to-head in turn-based competitive mechanics!
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

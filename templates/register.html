@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}SALAAR - Forge Account{% endblock %}
+
+{% block content %}
+<div class="auth-box fade-in">
+    <h2 class="auth-title">FORGE WARRIOR</h2>
+    <p class="auth-subtitle">CREATE GLOBAL BATTLE LOG</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert-banner">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('register') }}" method="POST" class="auth-form">
+        <div class="input-group">
+            <label>CHOOSE USERNAME</label>
+            <input type="text" name="username" placeholder="e.g., KarthaKiller" required autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>EMAIL ADDRESS</label>
+            <input type="email" name="email" placeholder="warrior@empire.com" required autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>SECURE ACCESS CODE</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-cinematic-primary block-btn">INITIALIZE ACCOUNT</button>
+    </form>
+
+    <p class="switch-link text-center">Already registered? <a href="{{ url_for('login') }}">Return to Gateway</a></p>
+</div>
+{% endblock %}

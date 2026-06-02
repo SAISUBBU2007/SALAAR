@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SALAAR - Deck Forge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .forge-container-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-top: 25px; }
+        .forge-workspace { background: linear-gradient(180deg, #160909 0%, #0d0505 100%); border: 1px solid var(--border-red); border-radius: 6px; padding: 25px; }
+        .squad-strip { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .forge-card-row { background: var(--bg-card); border: 1px solid var(--border-red); border-radius: 4px; padding: 15px; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease; }
+        .forge-card-row.selected-card { border-color: var(--gold-accent); background: linear-gradient(90deg, #2c1a04 0%, #140909 100%); box-shadow: 0 0 15px rgba(243, 156, 18, 0.2); }
+        .card-meta-info h4 { color: #ffffff; font-size: 15px; }
+        .card-meta-info span { font-size: 11px; color: var(--gold-accent); text-transform: uppercase; }
+        .forge-stats-preview { display: flex; gap: 20px; font-weight: bold; }
+        .forge-action-btn { background: #2d1111; border: 1px solid var(--red-glow); color: #ffffff; padding: 8px 16px; font-family: 'Courier New', monospace; cursor: pointer; border-radius: 4px; }
+        .forge-action-btn.active-btn { background: var(--gold-accent); color: #000000; border-color: #ffffff; font-weight: bold; }
+        .resource-pool-card { background: var(--bg-card); border: 1px solid var(--border-red); padding: 20px; border-radius: 6px; }
+        .resource-item { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <aside class="sidebar-nav">
+        <div class="brand-container">
+            <h2 class="text-glow-red">SALAAR</h2>
+            <span class="sub-brand">WAR FOR THE THRONE</span>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">🎮 COMMAND CENTER</a>
+            <a href="{{ url_for('cards_inventory') }}" class="nav-item">🎴 CARD ARCHIVE</a>
+            <a href="{{ url_for('deck_forge') }}" class="nav-item active">⚒️ DECK FORGE</a>
+            <a href="{{ url_for('battle_arena') }}" class="nav-item">🌋 BATTLE ARENA</a>
+            <a href="{{ url_for('multiplayer') }}" class="nav-item">⚔️ MULTIPLAYER PvP</a>
+        </nav>
+        <div class="logout-box">
+            <a href="{{ url_for('logout') }}" class="logout-link">LOGOUT SECURELY</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content-area">
+        <header class="screen-header">
+            <div class="player-identity">
+                <h1>DECK FORGE CHAMBER</h1>
+                <span>MODIFY AND CRUCIBLE UPGRADE ACTIVE SQUADRONS</span>
+            </div>
+            <div class="rival-identity"><span style="color: var(--red-glow);">🔥 FORGE MATRIX: ONLINE</span></div>
+        </header>
+
+        <div class="forge-container-grid">
+            <section class="forge-workspace">
+                <h3 style="color: var(--text-light); font-size: 16px;">⚔️ CURRENT DEPLOYMENT SQUADRON</h3>
+                <div class="squad-strip">
+                    <div class="forge-card-row">
+                        <div class="card-meta-info">
+                            <h4>Gold-Vein Excavator</h4>
+                            <span>⚡ MECHANICAL MODULE</span>
+                        </div>
+                        <div class="forge-stats-preview"><span class="stat-dmg">⚔️ 350</span><span class="stat-shd">🛡️ 400</span></div>
+                        <button class="forge-action-btn select-trigger">CHOOSE MODULE</button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="forge-status-sidebar">
+                <div class="resource-pool-card">
+                    <h3 style="color: var(--gold-accent); font-size: 13px; margin-bottom: 15px;">MATERIALS VAULT</h3>
+                    <div class="resource-item">
+                        <span style="color: var(--text-muted);">Imperial Coins:</span>
+                        <span style="color: #f1c40f; font-weight: bold;">🪙 {{ user['coins'] }}</span>
+                    </div>
+                    <div class="resource-item">
+                        <span style="color: var(--text-muted);">Vril Crystals:</span>
+                        <span style="color: var(--shield-blue); font-weight: bold;">💎 {{ user['gems'] }}</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const selectButtons = document.querySelectorAll('.select-trigger');
+    selectButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const cardRow = this.closest('.forge-card-row');
+            if (cardRow.classList.contains('selected-card')) {
+                cardRow.classList.remove('selected-card');
+                this.classList.remove('active-btn');
+                this.textContent = 'CHOOSE MODULE';
+            } else {
+                cardRow.classList.add('selected-card');
+                this.classList.add('active-btn');
+                this.textContent = 'MODULE SELECTED';
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

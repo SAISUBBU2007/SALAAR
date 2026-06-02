@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SALAAR - Strategic Battle Arena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .arena-grid {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr auto;
+            gap: 15px;
+            margin-top: 20px;
+            min-height: calc(100vh - 140px);
+        }
+        .battlefield-theater {
+            background: linear-gradient(180deg, #1f0808 0%, #050202 100%);
+            border: 1px solid var(--border-red);
+            border-radius: 6px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(255, 51, 51, 0.08);
+        }
+        .battlefield-theater::before {
+            content: "VS";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Courier New', monospace;
+            font-size: 54px;
+            font-weight: bold;
+            color: rgba(255, 51, 51, 0.12);
+        }
+        .combat-profile {
+            width: 42%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #3a1111;
+            padding: 20px;
+            border-radius: 6px;
+            position: relative;
+        }
+        
+        /* SYNERGY & ULTIMATE METERS */
+        .meter-container {
+            margin: 10px 0;
+            text-align: left;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+        .health-bar-wrapper, .ult-bar-wrapper {
+            background: #250f0f;
+            height: 12px;
+            border: 1px solid #551a1a;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+        .health-fill {
+            background: linear-gradient(90deg, #dd2c2c, #ff4444);
+            height: 100%;
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+        .ult-fill {
+            background: linear-gradient(90deg, #9b59b6, #8e44ad);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .faction-badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            border: 1px solid var(--gold-accent);
+            padding: 2px 10px;
+            font-size: 10px;
+            border-radius: 10px;
+            color: var(--gold-accent);
+        }
+
+        /* STRATEGIC COMMAND HUB */
+        .command-actions-tray {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            background: rgba(15, 5, 5, 0.8);
+            padding: 15px;
+            border: 1px solid #331111;
+            border-radius: 6px;
+        }
+        .btn-action {
+            background: #1a0b0b;
+            border: 1px solid var(--border-red);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-action:hover:not(:disabled) {
+            background: var(--red-btn);
+            border-color: #ff4444;
+            box-shadow: 0 0 10px var(--red-glow);
+        }
+        .btn-action:disabled {
+            color: #443333;
+            border-color: #221111;
+            cursor: not-allowed;
+        }
+        .btn-ult {
+            border-color: #9b59b6;
+            color: #dfaeff;
+        }
+        .btn-ult:hover:not(:disabled) {
+            background: #8e44ad;
+            border-color: #bfa3ff;
+            box-shadow: 0 0 15px rgba(142, 68, 173, 0.6);
+            color: #fff;
+        }
+
+        /* MINI-GAME INTERACTIONS */
+        .interactive-phase-panel {
+            background: #0d0404;
+            border: 1px solid var(--gold-accent);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            display: none;
+        }
+        .qte-progress-bar {
+            background: #1a0a0a;
+            height: 16px;
+            border-radius: 4px;
+            margin: 10px auto;
+            width: 70%;
+            overflow: hidden;
+            border: 1px solid #331111;
+        }
+        .qte-progress-fill {
+            background: var(--gold-accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .deck-tray-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-red);
+            border-radius: 6px;
+            padding: 15px;
+        }
+        .tray-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .arena-mini-card {
+            background: #140707;
+            border: 1px solid #441515;
+            border-radius: 4px;
+            padding: 12px;
+            width: 170px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .arena-mini-card.selected-combatant {
+            border-color: var(--gold-accent);
+            background: #2c1a04;
+            box-shadow: 0 0 12px rgba(243, 156, 18, 0.3);
+        }
+        .card-type-tag {
+            font-size: 8px;
+            color: #888;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .combat-log-ticker {
+            background: #000000;
+            border: 1px solid #331111;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #a09090;
+            padding: 12px;
+            border-radius: 4px;
+            height: 75px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <aside class="sidebar-nav">
+        <div class="brand-container">
+            <h2 class="text-glow-red">SALAAR</h2>
+            <span class="sub-brand">WAR FOR THE THRONE</span>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">🎮 COMMAND CENTER</a>
+            <a href="{{ url_for('cards_inventory') }}" class="nav-item">🎴 CARD ARCHIVE</a>
+            <a href="{{ url_for('deck_forge') }}" class="nav-item">⚒️ DECK FORGE</a>
+            <a href="{{ url_for('battle_arena') }}" class="nav-item active">🌋 BATTLE ARENA</a>
+            <a href="{{ url_for('multiplayer') }}" class="nav-item">⚔️ MULTIPLAYER PvP</a>
+        </nav>
+        <div class="logout-box">
+            <a href="{{ url_for('logout') }}" class="logout-link">LOGOUT SECURELY</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content-area">
+        <header class="screen-header">
+            <div class="player-identity">
+                <h1>CRITICAL BATTLE ARENA</h1>
+                <span>TACTICAL ENGAGEMENT ZONE CONTROL</span>
+            </div>
+            <div class="rival-identity">
+                <span id="match-status" style="color: var(--gold-accent); font-weight: bold;">⚔️ TACTICAL LINK: AWAITING CARD</span>
+            </div>
+        </header>
+
+        <div class="arena-grid">
+            <!-- Battlefield Screen -->
+            <section class="battlefield-theater">
+                <!-- Player Faction Profile -->
+                <div class="combat-profile" id="player-zone">
+                    <div class="faction-badge">🛡️ {{ user['faction'] }}</div>
+                    <h3 style="color: #ffffff; font-size: 16px; margin-top: 5px;">{{ user['username'] }}</h3>
+                    
+                    <div class="meter-container">
+                        <span>HULL INTEGRITY (HP)</span>
+                        <div class="health-bar-wrapper"><div class="health-fill" id="player-health"></div></div>
+                    </div>
+                    <div class="meter-container">
+                        <span>ULTIMATE CORE ENERGY</span>
+                        <div class="ult-bar-wrapper"><div class="ult-fill" id="player-ult"></div></div>
+                    </div>
+                    <div id="player-card-slug" style="font-size: 12px; color: #b0a0a0; font-family: 'Courier New', monospace;">SELECT DEPLOYMENT UNIT BELOW</div>
+                </div>
+
+                <!-- Opponent Profile -->
+                <div class="combat-profile" id="enemy-zone">
+                    <div class="faction-badge" style="border-color: #ff3333; color: #ff3333;">🔥 ASH EMPIRE</div>
+                    <h3 style="color: var(--red-glow); font-size: 16px; margin-top: 5px;">BARON VAN KARTHA</h3>
+                    
+                    <div class="meter-container">
+                        <span>BOSS DREADNOUGHT HULL</span>
+                        <div class="health-bar-wrapper"><div class="health-fill" id="enemy-health" style="background: #ff3333;"></div></div>
+                    </div>
+                    <div style="font-size: 12px; color: #b0a0a0; font-family: 'Courier New', monospace; margin-top: 20px;">🌋 Volcanic Dreadnought Target Lock</div>
+                </div>
+            </section>
+
+            <!-- Real-Time User Interaction Windows -->
+            <section class="interactive-phase-panel" id="qte-panel">
+                <h4 id="qte-title" style="color: #fff; margin: 0; font-family: 'Courier New', monospace;"></h4>
+                <p id="qte-instructions" style="font-size: 11px; color: #b0a0a0; margin: 5px 0;"></p>
+                <div class="qte-progress-bar"><div class="qte-progress-fill" id="qte-fill"></div></div>
+                <button class="btn-action" id="qte-action-btn" style="background: var(--gold-accent); color: #000;"></button>
+            </section>
+
+            <!-- Interactive Strategic Choice Buttons -->
+            <section class="command-actions-tray">
+                <button class="btn-action" id="btn-overdrive" disabled>💥 OVERDRIVE ATTACK</button>
+                <button class="btn-action" id="btn-repair" disabled>🔧 TACTICAL REPAIR</button>
+                <button class="btn-action btn-ult" id="btn-ultimate" disabled>⚡ UNLEASH ULTIMATE</button>
+            </section>
+
+            <!-- Text Log Engine -->
+            <div class="combat-log-ticker" id="log-feed">
+                [SYSTEM]: Tactical engine standby. Select a combat frame asset from your inventory tray below.
+            </div>
+
+            <!-- Squad Selection Box -->
+            <section class="deck-tray-panel">
+                <div class="tray-grid">
+                    <div class="arena-mini-card" data-name="Gold-Vein Excavator" data-atk="180" data-faction="IRON CLAN">
+                        <h4 style="color: #ffffff; font-size: 13px;">Gold-Vein Excavator</h4>
+                        <span style="color: var(--gold-accent); font-size: 10px;">⚔️ ATK: 180</span>
+                        <span class="card-type-tag">⚙️ Faction: Iron Clan</span>
+                    </div>
+                    <div class="arena-mini-card" data-name="Iron Obsidian Tank" data-atk="240" data-faction="IRON CLAN">
+                        <h4 style="color: #ffffff; font-size: 13px;">Iron Obsidian Tank</h4>
+                        <span style="color: var(--gold-accent); font-size: 10px;">⚔️ ATK: 240</span>
+                        <span class="card-type-tag">⚙️ Faction: Iron Clan</span>
+                    </div>
+                    <div class="arena-mini-card" data-name="Gemini AI Assistant" data-atk="450" data-faction="NEUTRAL" style="border: 1px dashed var(--gold-accent);">
+                        <h4 style="color: var(--gold-accent); font-size: 13px;">✨ Gemini AI</h4>
+                        <span style="color: #ffffff; font-size: 10px;">⚡ ATK: 450</span>
+                        <span class="card-type-tag" style="color: var(--gold-accent);">💡 Faction: Adaptive AI</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    let playerHP = 100, enemyHP = 100, ultEnergy = 0;
+    let selectedAtk = 0, selectedCardName = "", cardFaction = "";
+    let qteMode = "", chargeAmount = 0, defenseInterval = null;
+    let synergyActive = false;
+
+    // Elements
+    const miniCards = document.querySelectorAll('.arena-mini-card');
+    const logFeed = document.getElementById('log-feed');
+    const playerCardSlug = document.getElementById('player-card-slug');
+    const enemyHealthBar = document.getElementById('enemy-health');
+    const playerHealthBar = document.getElementById('player-health');
+    const ultBar = document.getElementById('player-ult');
+    const matchStatus = document.getElementById('match-status');
+
+    // Choice Controls
+    const btnOverdrive = document.getElementById('btn-overdrive');
+    const btnRepair = document.getElementById('btn-repair');
+    const btnUltimate = document.getElementById('btn-ultimate');
+
+    // QTE Elements
+    const qtePanel = document.getElementById('qte-panel');
+    const qteTitle = document.getElementById('qte-title');
+    const qteInstructions = document.getElementById('qte-instructions');
+    const qteFill = document.getElementById('qte-fill');
+    const qteActionBtn = document.getElementById('qte-action-btn');
+
+    // Step 1: User chooses a card unit
+    miniCards.forEach(card => {
+        card.addEventListener('click', function() {
+            if (qteMode !== "") return;
+            miniCards.forEach(c => c.classList.remove('selected-combatant'));
+            this.classList.add('selected-combatant');
+            
+            selectedCardName = this.getAttribute('data-name');
+            selectedAtk = parseInt(this.getAttribute('data-atk'));
+            cardFaction = this.getAttribute('data-faction');
+
+            playerCardSlug.innerHTML = `🛡️ Deploying: <strong>${selectedCardName}</strong>`;
+            matchStatus.innerText = "⚔️ STATUS: COMMAND CHANNELS HOT";
+            
+            // Check Faction Match Passives
+            if(cardFaction === "IRON CLAN") {
+                synergyActive = true;
+                logFeed.innerHTML = `<span style="color: #f1c40f;">[SYNERGY DETECTED]: ${selectedCardName} aligns with Iron Clan! Defensive passive subroutines active (+15% incoming mitigation).</span>`;
+            } else {
+                synergyActive = false;
+                logFeed.innerHTML = `[SYSTEM LOG]: ${selectedCardName} frame synchronized. Tactical option pathways initialized.`;
+            }
+            enableActionMenu();
+        });
+    });
+
+    function enableActionMenu() {
+        if(playerHP <= 0 || enemyHP <= 0) return;
+        btnOverdrive.disabled = false;
+        btnRepair.disabled = false;
+        btnUltimate.disabled = (ultEnergy < 100);
+    }
+
+    function disableActionMenu() {
+        btnOverdrive.disabled = true;
+        btnRepair.disabled = true;
+        btnUltimate.disabled = true;
+    }
+
+    // INTERACTIVE ROUTE A: OVERDRIVE ATTACK (Mashing QTE)
+    btnOverdrive.addEventListener('click', function() {
+        disableActionMenu();
+        qteMode = "ATTACK_CHARGE";
+        chargeAmount = 0;
+        qteFill.style.width = "0%";
+        
+        qteTitle.innerText = "💥 OVERDRIVE ACTIVATION PROTOCOL";
+        qteInstructions.innerText = "RAPIDLY MASH THE ACTION BUTTON TO AMPLIFY CORE STRUCTURAL DAMAGE OUTPUTS!";
+        qteActionBtn.innerText = "INJECT ENERGY VALVE";
+        qtePanel.style.display = "block";
+
+        setTimeout(() => {
+            if (qteMode === "ATTACK_CHARGE") resolveAttackPhase();
+        }, 3500);
+    });
+
+    // INTERACTIVE ROUTE B: TACTICAL REPAIR (Timing Window QTE)
+    btnRepair.addEventListener('click', function() {
+        disableActionMenu();
+        qteMode = "REPAIR_TIMING";
+        chargeAmount = 0;
+        qteFill.style.width = "0%";
+
+        qteTitle.innerText = "🔧 NANITE REPAIR CALIBRATION";
+        qteInstructions.innerText = "Click FIX Frame when the progress scale values land perfectly between 70% and 90%!";
+        qteActionBtn.innerText = "ENGAGE PROTOCOL";
+        qtePanel.style.display = "block";
+
+        let direction = 1;
+        defenseInterval = setInterval(() => {
+            chargeAmount += direction * 6;
+            if (chargeAmount >= 100) { chargeAmount = 100; direction = -1; }
+            if (chargeAmount <= 0) { chargeAmount = 0; direction = 1; }
+            qteFill.style.width = chargeAmount + "%";
+        }, 40);
+    });
+
+    // INTERACTIVE ROUTE C: UNLEASH ULTIMATE AT WILL
+    btnUltimate.addEventListener('click', function() {
+        disableActionMenu();
+        ultEnergy = 0;
+        ultBar.style.width = "0%";
+        
+        let ultDmg = Math.floor(selectedAtk / 4) + 40;
+        enemyHP -= ultDmg;
+        if(enemyHP < 0) enemyHP = 0;
+        enemyHealthBar.style.width = enemyHP + "%";
+
+        logFeed.innerHTML = `<span style="color: #9b59b6; font-weight: bold;">[ULTIMATE CALAMITY]: Core Overload exploded! Your ${selectedCardName} deals an unstoppable ${ultDmg} collapse damage to Baron Van Kartha!</span>`;
+        
+        if (checkWinCondition()) return;
+        setTimeout(triggerEnemyCounter, 2000);
+    });
+
+    // Master handler for user action inputs inside QTE box
+    qteActionBtn.addEventListener('click', function() {
+        if (qteMode === "ATTACK_CHARGE") {
+            chargeAmount += 7;
+            if (chargeAmount > 100) chargeAmount = 100;
+            qteFill.style.width = chargeAmount + "%";
+        } else if (qteMode === "REPAIR_TIMING") {
+            clearInterval(defenseInterval);
+            resolveRepairPhase();
+        } else if (qteMode === "DEFEND_TIMING") {
+            clearInterval(defenseInterval);
+            resolveDefensePhase();
+        }
+    });
+
+    function resolveAttackPhase() {
+        let mult = 1 + (chargeAmount / 100);
+        let dmg = Math.floor((Math.random() * 8 + selectedAtk / 15) * mult);
+        
+        enemyHP -= dmg; if (enemyHP < 0) enemyHP = 0;
+        enemyHealthBar.style.width = enemyHP + "%";
+
+        // Gain Ultimate energy on hits
+        ultEnergy += 35; if (ultEnergy > 100) ultEnergy = 100;
+        ultBar.style.width = ultEnergy + "%";
+
+        logFeed.innerHTML = `[ATTACK SUMMARY]: Core charged to ${chargeAmount}%. Hit struck for <strong style="color: #ff4444;">${dmg} dmg</strong>. Ultimate charge meter processing.`;
+        qtePanel.style.display = "none";
+
+        if (checkWinCondition()) return;
+        setTimeout(triggerEnemyCounter, 1500);
+    }
+
+    function resolveRepairPhase() {
+        qtePanel.style.display = "none";
+        qteMode = "";
+        
+        if (chargeAmount >= 70 && chargeAmount <= 90) {
+            playerHP += 30; if (playerHP > 100) playerHP = 100;
+            playerHealthBar.style.width = playerHP + "%";
+            logFeed.innerHTML = `<span style="color: #2ecc71;">[PERFECT SYSTEM FIX]: Hull structural components welded. Recovered +30 HP structural health!</span>`;
+        } else {
+            logFeed.innerHTML = `<span style="color: #e74c3c;">[CALIBRATION MISALIGNMENT]: Nanite injection sequence leaked. No repairs processed.</span>`;
+        }
+        setTimeout(triggerEnemyCounter, 1500);
+    }
+
+    // ENEMY ACTIVE PHASE TURN INJECTION
+    function triggerEnemyCounter() {
+        if(enemyHP <= 0 || playerHP <= 0) return;
+        
+        qteMode = "DEFEND_TIMING";
+        chargeAmount = 0;
+        qteFill.style.width = "0%";
+        
+        qteTitle.innerText = "🛡️ DEFENSIVE PROTOCOL ENGAGED";
+        qteInstructions.innerText = "Rival artillery heading your way! Hit BLOCK when the scanner is closest to 100% full!";
+        qteActionBtn.innerText = "EMIT SHIELD SHUTTER";
+        qtePanel.style.display = "block";
+
+        let direction = 1;
+        defenseInterval = setInterval(() => {
+            chargeAmount += direction * 8;
+            if (chargeAmount >= 100) { chargeAmount = 100; direction = -1; }
+            if (chargeAmount <= 0) { chargeAmount = 0; direction = 1; }
+            qteFill.style.width = chargeAmount + "%";
+        }, 40);
+    }
+
+    function resolveDefensePhase() {
+        qtePanel.style.display = "none";
+        qteMode = "";
+
+        let baseEnemyDmg = Math.floor(Math.random() * 12) + 12;
+        let blockMitigation = (chargeAmount / 100) * 0.75; // up to 75% reduced
+        
+        let finalDmg = Math.floor(baseEnemyDmg * (1 - blockMitigation));
+        if (synergyActive) finalDmg = Math.floor(finalDmg * 0.85); // Apply Iron Clan bonus
+
+        playerHP -= finalDmg; if (playerHP < 0) playerHP = 0;
+        playerHealthBar.style.width = playerHP + "%";
+
+        logFeed.innerHTML = `[INCOMING DIRECT HIT]: Dreadnought shells dealt ${baseEnemyDmg} raw kinetic pressure. Your shield block accuracy was ${chargeAmount}%. Shield absorbed blast impact, processing ${finalDmg} structural wear.`;
+
+        if (playerHP <= 0) {
+            logFeed.innerHTML = `<span style="color: #ff3333; font-weight: bold;">[DEFEAT]: Frame crushed. Battle Arena testing values resolved to base variables.</span>`;
+            matchStatus.innerHTML = "❌ COMBAT STATUS: DEFEATED";
+            disableActionMenu();
+        } else {
+            enableActionMenu();
+        }
+    }
+
+    function checkWinCondition() {
+        if (enemyHP <= 0) {
+            logFeed.innerHTML = `<span style="color: #f1c40f; font-weight: bold;">[GLORIOUS VICTORY]: Baron Van Kartha's mainframe collapsed. Command rewards loaded!</span>`;
+            matchStatus.innerHTML = "🏆 COMBAT STATUS: VICTORY";
+            disableActionMenu();
+            qtePanel.style.display = "none";
+            qteMode = "";
+            return true;
+        }
+        return false;
+    }
+});
+</script>
+</body>
+</html>

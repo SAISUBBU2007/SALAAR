@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}SALAAR - Select Faction{% endblock %}
+
+{% block content %}
+<div class="faction-selection-container">
+    <h1 class="faction-header animate-glow">CHOOSE YOUR FACTION</h1>
+    <p class="faction-subheader">THIS CHOICE WILL DEFINE YOUR DEFENSES, SKILLS, AND EMPIRE REPUTATION.</p>
+
+    <div class="faction-grid">
+        <div class="faction-card shouryaanga-card" onclick="selectFaction('Shouryaanga')">
+            <div class="faction-content">
+                <div class="faction-emblem">⚔️</div>
+                <h2 class="faction-title">SHOURYAANGA</h2>
+                <p class="faction-desc">The elite royal army executioners. Masters of structural combat efficiency, brutal melee card layouts, and unmatched weapon piercing scaling.</p>
+                <div class="faction-meta">ACTIVE RECRUITS: <span class="counter-highlight">{{ stats['Shouryaanga'] }}</span></div>
+            </div>
+        </div>
+
+        <div class="faction-card ghaniyaar-card" onclick="selectFaction('Ghaniyaar')">
+            <div class="faction-content">
+                <div class="faction-emblem">⚙️</div>
+                <h2 class="faction-title">GHANIYAAR</h2>
+                <p class="faction-desc">The wealthy, technology-driven gold miners. Possess high-value card generation perks, defensive armor modifications, and heavy energy-overload mechanics.</p>
+                <div class="faction-meta">ACTIVE RECRUITS: <span class="counter-highlight">{{ stats['Ghaniyaar'] }}</span></div>
+            </div>
+        </div>
+
+        <div class="faction-card mannar-card" onclick="selectFaction('Mannar Tribe')">
+            <div class="faction-content">
+                <div class="faction-emblem">🩸</div>
+                <h2 class="faction-title">MANNAR TRIBE</h2>
+                <p class="faction-desc">The ancient, blood-bound wild clansmen. Rely on high risk-reward setups, life-steal skill execution paths, and sudden execution damage modifiers.</p>
+                <div class="faction-meta">ACTIVE RECRUITS: <span class="counter-highlight">{{ stats['Mannar Tribe'] }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <form id="factionForm" action="{{ url_for('factions') }}" method="POST" style="display: none;">
+        <input type="hidden" id="factionInput" name="faction">
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectFaction(factionName) {
+    document.getElementById('factionInput').value = factionName;
+    document.getElementById('factionForm').submit();
+}
+</script>
+{% endblock %}

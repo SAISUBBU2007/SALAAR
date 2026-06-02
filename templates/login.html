@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SALAAR - Access Terminal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-main);
+        }
+        .login-card {
+            background: linear-gradient(180deg, #140909 0%, #050202 100%);
+            border: 1px solid var(--border-red);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(255, 51, 51, 0.05);
+        }
+        .form-group {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .form-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            background: #000000;
+            border: 1px solid var(--border-red);
+            padding: 12px 15px;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            border-color: var(--border-bright);
+            box-shadow: 0 0 8px rgba(255, 51, 51, 0.2);
+        }
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(180deg, var(--red-btn) 0%, #700404 100%);
+            border: 1px solid #ff4444;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            padding: 14px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 0 15px rgba(168, 10, 10, 0.4);
+            transition: all 0.2s;
+        }
+        .btn-login:hover {
+            box-shadow: 0 0 20px var(--red-glow);
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand-container" style="margin-bottom: 20px;">
+            <h1 class="text-glow-red" style="font-family: 'Courier New', monospace; font-size: 32px; letter-spacing: 4px;">SALAAR</h1>
+            <span class="sub-brand">WAR FOR THE THRONE &bull; ACCESS TERMINAL</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+            Enter security credentials to establish a remote interface proxy link.
+        </p>
+
+        <!-- Form posts back to the login handler route -->
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">OPERATOR IDENTIFIER</label>
+                <input type="text" name="username" class="form-input" value="SALAAR_COMMANDER" required autocomplete="off">
+            </div>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label class="form-label">FACTION ENCRYPTION KEY</label>
+                <input type="password" class="form-input" value="••••••••••••" disabled>
+            </div>
+
+            <button type="submit" class="btn-login">INITIALIZE LINK</button>
+        </form>
+    </div>
+</body>
+</html>

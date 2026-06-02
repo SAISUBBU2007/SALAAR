@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SALAAR - Card Archive</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .archive-control-bar {
+            background: #140909;
+            border: 1px solid var(--border-red);
+            border-radius: 4px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filter-group {
+            display: flex;
+            gap: 10px;
+        }
+        .filter-btn {
+            background: #250f0f;
+            border: 1px solid var(--border-red);
+            color: var(--text-light);
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .filter-btn.active {
+            background: var(--red-btn);
+            border-color: var(--red-glow);
+        }
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+        .rarity-common { border-color: #555555; }
+        .rarity-epic { border-color: #9b59b6; box-shadow: inset 0 0 10px rgba(155, 89, 182, 0.2); }
+        .rarity-legendary { border-color: var(--gold-accent); box-shadow: inset 0 0 15px rgba(243, 156, 18, 0.2); }
+        .rarity-tag {
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <aside class="sidebar-nav">
+        <div class="brand-container">
+            <h2 class="text-glow-red">SALAAR</h2>
+            <span class="sub-brand">WAR FOR THE THRONE</span>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">🎮 COMMAND CENTER</a>
+            <a href="{{ url_for('cards_inventory') }}" class="nav-item active">🎴 CARD ARCHIVE</a>
+            <a href="{{ url_for('deck_forge') }}" class="nav-item">⚒️ DECK FORGE</a>
+            <a href="{{ url_for('battle_arena') }}" class="nav-item">🌋 BATTLE ARENA</a>
+            <a href="{{ url_for('multiplayer') }}" class="nav-item">⚔️ MULTIPLAYER PvP</a>
+        </nav>
+        <div class="logout-box">
+            <a href="{{ url_for('logout') }}" class="logout-link">LOGOUT SECURELY</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content-area">
+        <header class="screen-header">
+            <div class="player-identity">
+                <h1>CARD ARCHIVE MATRIX</h1>
+                <span>VIEW TOTAL FACTION INVENTORY DATABANKS</span>
+            </div>
+            <div class="rival-identity">
+                <span style="color: var(--shield-blue);">💾 STORAGE: 3 / 50 UNITS</span>
+            </div>
+        </header>
+
+        <div class="archive-control-bar">
+            <span style="font-size: 12px; color: var(--text-muted);">VAULT STREAM: {{ user['faction'] }}</span>
+            <div class="filter-group">
+                <button class="filter-btn active">ALL ASSETS</button>
+                <button class="filter-btn">COMMON</button>
+                <button class="filter-btn" style="color: #9b59b6;">EPIC</button>
+                <button class="filter-btn" style="color: var(--gold-accent);">LEGENDARY</button>
+            </div>
+        </div>
+
+        <div class="archive-grid">
+            <div class="combat-card-frame rarity-common">
+                <span class="rarity-tag" style="color: #aaaaaa;">COMMON MODULE</span>
+                <div class="card-title-node">Gold-Vein Excavator</div>
+                <div class="card-attributes-grid">
+                    <span class="stat-dmg">⚔️ 350</span>
+                    <span class="stat-shd">🛡️ 400</span>
+                </div>
+            </div>
+            <div class="combat-card-frame rarity-epic">
+                <span class="rarity-tag" style="color: #9b59b6;">EPIC SYSTEM</span>
+                <div class="card-title-node">Steam-Ram Dreadnought</div>
+                <div class="card-attributes-grid">
+                    <span class="stat-dmg">⚔️ 600</span>
+                    <span class="stat-shd">🛡️ 700</span>
+                </div>
+            </div>
+            <div class="combat-card-frame rarity-legendary">
+                <span class="rarity-tag" style="color: var(--gold-accent);">LEGENDARY SOVEREIGN</span>
+                <div class="card-title-node">Imperial Smelter Sovereign</div>
+                <div class="card-attributes-grid">
+                    <span class="stat-dmg">⚔️ 900</span>
+                    <span class="stat-shd">🛡️ 600</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const cards = document.querySelectorAll('.combat-card-frame');
+        
+        cards.forEach(card => {
+            card.style.cursor = "pointer"; // Change cursor to show it's clickable
+            card.addEventListener('click', function() {
+                // Remove selection glow from all cards first
+                cards.forEach(c => c.style.borderColor = "");
+                
+                // Highlight this clicked card with a glowing red frame
+                this.style.borderColor = "var(--border-bright)";
+            });
+        });
+    });
+</script>
+</body>
+</html>
